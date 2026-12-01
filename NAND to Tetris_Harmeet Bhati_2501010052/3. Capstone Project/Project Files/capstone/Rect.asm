@@ -1,0 +1,30 @@
+// Draw a 16-pixel-wide rectangle whose height is R0.
+// The rectangle begins at SCREEN.
+@R0
+D=M
+@HALT
+D;JLE
+@R12
+M=D
+@SCREEN
+D=A
+@R13
+M=D
+(DRAW_ROW)
+@R13
+A=M
+M=-1
+@R13
+D=M
+@32
+D=D+A
+@R13
+M=D
+@R12
+M=M-1
+D=M
+@DRAW_ROW
+D;JGT
+(HALT)
+@HALT
+0;JMP

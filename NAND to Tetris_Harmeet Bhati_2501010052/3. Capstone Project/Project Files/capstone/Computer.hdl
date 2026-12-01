@@ -1,0 +1,26 @@
+CHIP Computer {
+    IN reset;
+
+    PARTS:
+
+    // The PC selects the next 16-bit instruction from program ROM.
+    ROM32K(address=pcValue, out=instruction);
+
+    CPU(
+        inM=memoryValue,
+        instruction=instruction,
+        reset=reset,
+        outM=cpuData,
+        writeM=cpuWrite,
+        addressM=cpuAddress,
+        pc=pcValue
+    );
+
+    // CPU writes and reads share the single main-memory interface.
+    Memory(
+        in=cpuData,
+        load=cpuWrite,
+        address=cpuAddress,
+        out=memoryValue
+    );
+}

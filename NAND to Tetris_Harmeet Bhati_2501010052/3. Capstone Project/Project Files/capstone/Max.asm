@@ -1,0 +1,20 @@
+// Store the larger of R0 and R1 in R2.
+@R0
+D=M
+@R1
+D=D-M
+@USE_R0
+D;JGT
+@R1
+D=M
+@STORE
+0;JMP
+(USE_R0)
+@R0
+D=M
+(STORE)
+@R2
+M=D
+(HALT)
+@HALT
+0;JMP

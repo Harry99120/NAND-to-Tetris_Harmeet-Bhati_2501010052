@@ -1,0 +1,44 @@
+CHIP CPU {
+    IN inM[16], instruction[16], reset;
+    OUT outM[16], writeM, addressM[15], pc[15];
+
+    PARTS:
+
+    // A-instructions load the A register directly; C-instructions may load it
+    // from the ALU result when the destination bit requests A.
+    Not(in=instruction[15], out=isA);
+    And(a=instruction[15], b=instruction[5], out=wantAFromALU);
+    Or(a=isA, b=wantAFromALU, out=loadA);
+    Mux16(a=instruction, b=aluResult, sel=instruction[15], out=nextA);
+    ARegister(in=nextA, load=loadA, out=aValue, out[0..14]=addressM);
+
+    // D is only written by C-instructions whose destination includes D.
+    And(a=instruction[15], b=instruction[4], out=loadD);
+    DRegister(in=aluResult, load=loadD, out=dValue);
+
+    // ALU Y is either A or the memory value selected by the a-bit.
+    Mux16(a=aValue, b=inM, sel=instruction[12], out=aluY);
+    ALU(
+        x=dValue, y=aluY,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluResult, out=outM, zr=isZero, ng=isNegative
+    );
+
+    And(a=instruction[15], b=instruction[3], out=writeM);
+
+    // Build the three signed jump conditions.
+    Not(in=isZero, out=notZero);
+    Not(in=isNegative, out=notNegative);
+    And(a=notZero, b=notNegative, out=isPositive);
+    And(a=instruction[2], b=isNegative, out=takeLT);
+    And(a=instruction[1], b=isZero, out=takeEQ);
+    And(a=instruction[0], b=isPositive, out=takeGT);
+
+    Or(a=takeLT, b=takeEQ, out=takeLE);
+    Or(a=takeLE, b=takeGT, out=takeJump);
+    And(a=instruction[15], b=takeJump, out=loadPC);
+
+    PC(in=aValue, load=loadPC, inc=true, reset=reset, out[0..14]=pc);
+}
