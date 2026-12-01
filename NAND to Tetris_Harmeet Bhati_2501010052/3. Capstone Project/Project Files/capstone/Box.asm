@@ -1,74 +1,72 @@
-// Capstone Box program - K = 17
-// 17th screen row, 20 rows high, 32 pixels wide.
-// Two consecutive 16-pixel words are written for each row.
+// K = 52
+// Box: row 52, height 20 rows, width 16 pixels (1 screen word)
+// While any key is pressed: black box appears.
+// When the key is released: box disappears.
 
-(LOOP_START)
-    // KBD is non-zero while a key is being held.
-    @KBD
-    D=M
-    @FILL_ON
-    D;JNE
+(LOOP)
+@KBD
+D=M
+@DRAW
+D;JNE
+@CLEAR
+0;JMP
 
-    // Released: use zero to erase the rectangle.
-    @R15
-    M=0
-    @PAINT
-    0;JMP
+(DRAW)
+@18048
+D=A
+@R13
+M=D
+@20
+D=A
+@R14
+M=D
 
-(FILL_ON)
-    // Key pressed: use -1 to fill the rectangle.
-    @R15
-    M=-1
+(DRAW_LOOP)
+@R13
+A=M
+M=-1
 
-(PAINT)
-    // SCREEN + (17 * 32) = 16928.
-    @SCREEN
-    D=A
-    @544
-    D=D+A
-    @R13
-    M=D
+@R13
+D=M
+@32
+D=D+A
+@R13
+M=D
 
-    // 20 rows.
-    @20
-    D=A
-    @R14
-    M=D
+@R14
+M=M-1
+D=M
+@DRAW_LOOP
+D;JGT
+@LOOP
+0;JMP
 
-(ROW)
-    // Write word 0.
-    @R15
-    D=M
-    @R13
-    A=M
-    M=D
+(CLEAR)
+@18048
+D=A
+@R13
+M=D
+@20
+D=A
+@R14
+M=D
 
-    // Move one word right.
-    @R13
-    M=M+1
+(CLEAR_LOOP)
+@R13
+A=M
+M=0
 
-    // Write word 1.
-    @R15
-    D=M
-    @R13
-    A=M
-    M=D
+@R13
+D=M
+@32
+D=D+A
+@R13
+M=D
 
-    // The pointer currently addresses the second word.
-    // Add 31 so the next iteration begins 32 words later.
-    @R13
-    D=M
-    @31
-    D=D+A
-    @R13
-    M=D
-
-    // Decrease row counter.
-    @R14
-    M=M-1
-    D=M
-    @ROW
-    D;JGT
-
-    @LOOP_START
-    0;JMP
+@R14
+M=M-1
+D=M
+@CLEAR_LOOP
+D;JGT
+@LOOP
+0;JMP
